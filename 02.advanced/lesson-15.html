@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Урок 15. ИИ-агенты и MCP — расширенный курс МПК-Пересвет</title>
+  <link rel="stylesheet" href="course.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a href="index.html"><img class="nav-logo" src="pics/logo.svg" alt=""> Расширенный курс</a>
+      <nav class="pager" aria-label="Переход между уроками">
+        <a href="index.html#lesson-15">← Программа</a>
+        <span>Урок 15 из 15</span>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap lesson">
+    <h1>ИИ-агенты и MCP</h1>
+    <div class="goal">
+      <div class="k">Чему учимся на этом уроке</div>
+      <ul>
+        <li>подключать MCP-серверы платформы и Grafana к ассистенту GigaCode в VSCode;</li>
+        <li>ставить агенту задачу обычным текстом и проверять ветку, которую он собрал в модели.</li>
+      </ul>
+    </div>
+    <div class="outcome">
+      <div class="k">Результат урока</div>
+      <p>В корне «Объекты» появляется «Цех 2» с десятью станками. У каждого станка два тега, «Состояние» и «Скорость вращения шпинделя», и оба привязаны к хранилищу <code>psql</code>.</p>
+    </div>
+    <p>В <a href="../01.base/lesson-01.html">уроке 1</a> базового курса платформа запускается с двумя MCP-серверами. MCP — открытый протокол, по которому ассистент вызывает инструменты приложения. Сервер платформы создаёт и читает объекты, теги, методы и тревоги. Сервер Grafana работает с экранами. Здесь к обоим подключается плагин GigaCode, и агент по текстовому заданию собирает новую ветку модели рядом с насосной станцией.</p>
+
+    <section class="step">
+      <span class="num">1</span>
+      <h2>Что нужно</h2>
+      <p>Урок идёт на вашем компьютере, в редакторе, а платформа остаётся на виртуальной машине базового курса.</p>
+      <ul>
+        <li><a href="https://code.visualstudio.com/">VSCode</a>;</li>
+        <li>плагин <a href="https://gitverse.ru/features/gigacode/install">GigaCode</a>. Его ставят файлом со страницы установки: в VSCode на вкладке Extensions — пункт «Install from VSIX…». Затем на нижней панели нажимают <strong>Connect GigaCode</strong> и входят в GitVerse. Плагин готов, когда рядом с его значком написано <code>Ready</code>;</li>
+        <li>платформа из базового курса, запущенная с ключами <code>--mcp-peresvet true</code> и <code>--mcp-grafana true</code>. Эти ключи есть в команде запуска <a href="../01.base/lesson-01.html">урока 1</a>. Без них адреса серверов не ответят.</li>
+      </ul>
+      <p>В примерах курса платформа стоит на <code>192.168.1.87</code>. Если у вас другой адрес, подставляйте его и в файл подключения, и в текст запроса.</p>
+    </section>
+
+    <section class="step">
+      <span class="num">2</span>
+      <h2>Проект</h2>
+      <p>GigaCode читает настройки MCP из папки, которую открыли в VSCode. Создайте каталог <code>prs-mcp-test</code> и откройте его. Файл подключения добавим на следующем шаге.</p>
+      <pre class="cmd"><code><span class="line"><span class="prompt">$ </span>mkdir prs-mcp-test</span>
+<span class="line"><span class="prompt">$ </span>cd prs-mcp-test</span>
+<span class="line"><span class="prompt">$ </span>code .</span></code></pre>
+      <p>Команда <code>code</code> есть, если при установке VSCode вы отметили пункт, который добавляет её в терминал. Иначе откройте папку через меню «File → Open Folder».</p>
+    </section>
+
+    <section class="step">
+      <span class="num">3</span>
+      <h2>Файл подключения</h2>
+      <p>В корне проекта создайте папку <code>.gigacode_vsc</code> и в ней файл <code>gigacode.jsonc</code>. Имя папки начинается с точки: это настройки плагина, а не файл модели.</p>
+      <pre class="cmd"><code><span class="line"><span class="prompt">$ </span>mkdir .gigacode_vsc</span></code></pre>
+      <p>Содержимое <code>.gigacode_vsc/gigacode.jsonc</code> скопируйте целиком, вместе со строкой <code>$schema</code>:</p>
+      <pre class="cmd" data-copy-title="Копировать файл"><code><span class="line">{</span>
+<span class="line">  "$schema": "https://app.tmp_not_exist_for_test.ru/config.json",</span>
+<span class="line">  "mcp": {</span>
+<span class="line">    "peresvet": {</span>
+<span class="line">      "type": "remote",</span>
+<span class="line">      "url": "https://192.168.1.87/mcp/peresvet",</span>
+<span class="line">      "enabled": true</span>
+<span class="line">    },</span>
+<span class="line">    "grafana": {</span>
+<span class="line">      "type": "remote",</span>
+<span class="line">      "url": "https://192.168.1.87/mcp/grafana",</span>
+<span class="line">      "enabled": true</span>
+<span class="line">    }</span>
+<span class="line">  }</span>
+<span class="line">}</span></code></pre>
+      <p><code>type</code> со значением <code>remote</code> значит, что сервер уже запущен на платформе и GigaCode ходит к нему по сети. <code>enabled</code> включает сервер. Адрес <code>peresvet</code> — MCP платформы, адрес <code>grafana</code> — MCP Grafana. Оба пути платформа открывает сама, отдельных портов у серверов нет.</p>
+    </section>
+
+    <section class="step">
+      <span class="num">4</span>
+      <h2>Серверы в настройках GigaCode</h2>
+      <p>Закройте VSCode и снова откройте папку <code>prs-mcp-test</code>: плагин читает <code>gigacode.jsonc</code> при запуске. То же самое делает команда «Developer: Reload Window» из палитры команд (<code>Ctrl+Shift+P</code>).</p>
+      <p>Откройте настройки GigaCode. Слева выберите <strong>Поведение агента</strong>, справа — вкладку <strong>MCP-серверы</strong>. У <code>peresvet</code> и у <code>grafana</code> написано «подключено», переключатели включены.</p>
+      <figure class="figure">
+        <img src="pics/15-lesson-01.png" style="width:556px;max-width:100%" alt="Настройки GigaCode, раздел «Поведение агента», вкладка «MCP-серверы»: peresvet и grafana в состоянии «подключено», переключатели включены">
+        <figcaption>Оба сервера из файла подключения в состоянии «подключено».</figcaption>
+      </figure>
+      <details class="spoiler">
+        <summary>Если вместо «подключено» сервер молчит или помечен как отключённый</summary>
+        <ul>
+          <li>адрес в <code>url</code> совпадает с адресом платформы, тем же, что в <code>PRS_IP</code>;</li>
+          <li>платформа запущена с ключами <code>--mcp-peresvet true</code> и <code>--mcp-grafana true</code>;</li>
+          <li>в браузере <code>https://192.168.1.87/mcp/peresvet/health</code> отвечает <code>OK</code>, а <code>https://192.168.1.87/mcp/grafana/health</code> — <code>ok</code>. Предупреждение о сертификате — то же, что при первом входе в уроке 1: подтвердите переход;</li>
+          <li>после любой правки файла снова перезапустите VSCode.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="step">
+      <span class="num">5</span>
+      <h2>Запрос в чат</h2>
+      <p>Откройте чат GigaCode. Внизу панели оставьте режим <strong>Agent</strong>: в нём агент вызывает инструменты серверов. Вставьте запрос. Адрес сервера в тексте — тот же, что в <code>gigacode.jsonc</code>:</p>
+      <pre class="cmd" data-copy-title="Копировать запрос"><code><span class="line">создай в peresvet (доступен на сервере 192.168.1.87) новый объект - "Цех 2" и в нём  - 10 станков с именами "Станок 'N'", где вместо N - номер станка. у каждого станка следующие теги:</span>
+<span class="line">"Состояние": тип данных - целый.</span>
+<span class="line">"Скорость вращения шпинделя": тип данных - вещественный.</span>
+<span class="line">все теги должны быть привязаны к хранилищу данных по умолчанию</span></code></pre>
+      <p>Агент сначала читает дерево модели, затем создаёт ветку одним вызовом. В чате это инструменты <code>peresvet_peresvet_objects_tree</code> и <code>peresvet_peresvet_apply_hierarchy</code>. GigaCode ставит перед именем инструмента имя сервера, поэтому <code>peresvet_apply_hierarchy</code> на экране длиннее, чем в справочнике. Этот вызов создаёт объекты и теги сразу и дописывает только те узлы, которых ещё нет.</p>
+      <p>Родитель у «Цеха 2» пустой: в аргументах вызова <code>root_parent_id</code> без значения. Корень «Объекты» сам объектом не является, и новый цех встаёт рядом с «Цехом» насосной станции, а не внутрь него.</p>
+      <p>Если агент остановится и спросит разрешение на вызов инструмента, подтвердите вызов. Блок <strong>Worktree</strong> под вызовом — черновик аргументов. Новая ветка появляется на сервере платформы. В каталоге <code>prs-mcp-test</code> по-прежнему только файл подключения.</p>
+      <figure class="figure">
+        <img src="pics/15-lesson-02.png" style="width:472px;max-width:100%" alt="Чат GigaCode в режиме Agent: запрос про «Цех 2» и десять станков, вызовы peresvet_peresvet_objects_tree и peresvet_peresvet_apply_hierarchy с пустым root_parent_id">
+        <figcaption>Агент читает дерево и создаёт «Цех 2» в корне. Режим внизу панели — Agent.</figcaption>
+      </figure>
+    </section>
+
+    <section class="step">
+      <span class="num">6</span>
+      <h2>Ветка в Конфигураторе</h2>
+      <p>Откройте Конфигуратор. Если страница уже была открыта, обновите её.</p>
+      <p>В корне «Объекты», на одном уровне с «Цехом» насосной станции, лежит «Цех 2». В нём десять объектов: «Станок 1», «Станок 2» и так до «Станка 10». Раскройте «Станок 1». Под ним два тега: «Скорость вращения шпинделя» и «Состояние».</p>
+      <figure class="figure">
+        <img src="pics/15-lesson-03.png" style="width:1024px;max-width:100%" alt="Конфигуратор: в корне «Объекты» объект «Цех 2», под ним «Станок 1»…«Станок 10»; у «Станка 1» выбран тег «Скорость вращения шпинделя», вкладка «Хранилище» с хранилищем psql">
+        <figcaption>«Цех 2» и десять станков. У тега «Скорость вращения шпинделя» открыта вкладка «Хранилище»: хранилище <code>psql</code> и имя таблицы.</figcaption>
+      </figure>
+      <p>На вкладке <strong>Свойства</strong> у «Скорости вращения шпинделя» тип значений «Вещественный», у «Состояния» — «Целый». На вкладке <strong>Хранилище</strong> у обоих выбрано хранилище <code>psql</code>, то самое, что создалось при установке, и заполнено поле «Таблица». Это и есть привязка к хранилищу по умолчанию: значениям тега есть куда записываться.</p>
+      <p>Раскройте «Станок 10». Под ним та же пара тегов и та же привязка к <code>psql</code>.</p>
+    </section>
+
+    <section class="check">
+      <h2>Проверка</h2>
+      <ul>
+        <li>В настройках GigaCode, на вкладке «MCP-серверы», у <code>peresvet</code> и <code>grafana</code> написано «подключено».</li>
+        <li>В корне «Объекты» есть «Цех 2», в нём десять станков от «Станка 1» до «Станка 10».</li>
+        <li>У станка два тега. «Состояние» — тип «Целый», «Скорость вращения шпинделя» — тип «Вещественный». Оба на вкладке «Хранилище» привязаны к <code>psql</code>.</li>
+      </ul>
+    </section>
+
+    <aside class="deeper">
+      <h2>В справочнике</h2>
+      <p>Какие инструменты есть у серверов платформы и Grafana и как выпустить токен, без которого сервер Grafana не собирает экраны, написано в справочнике: <a href="https://mp-co-ru.github.io/peresvet/mcp.html">«MCP-сервер платформы»</a>. В этом уроке агент пользовался сервером платформы. Строка <code>grafana</code> в настройках означает, что соединение с ним есть.</p>
+    </aside>
+
+    <p><a href="index.html#lesson-15">← К программе</a></p>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="footer-logo" href="https://matchpoint-consulting.ru/"><img src="pics/mpc-logo.svg" alt="Логотип ООО Матч Поинт Консалтинг"></a>
+      <p class="footer-contacts">Тел.: <a href="tel:+74993930040">+7 (499) 393-00-40</a> · E-mail: <a href="mailto:info@mp-co.ru">info@mp-co.ru</a></p>
+      <p>© 2023-2026 <a href="https://matchpoint-consulting.ru/">ООО «МПК»</a></p>
+    </div>
+  </footer>
+  <script src="course.js"></script>
+</body>
+</html>

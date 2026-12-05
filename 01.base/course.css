@@ -390,21 +390,24 @@ th { color: var(--muted); font-weight: 700; }
 
 .goal {
   margin: 1rem 0 0.8rem;
-  padding: 1rem 1.3rem 1.1rem;
-  border: 1px solid var(--line);
-  border-left: 6px solid var(--muted);
+  padding: 1.1rem 1.4rem 1.2rem;
+  border: 1px solid #f3dc8f;
+  border-left: 8px solid #f4b400;
   border-radius: 16px;
-  background: var(--card);
+  background: #fff7d9;
+  box-shadow: 0 12px 30px rgba(244, 180, 0, 0.12);
 }
 .goal .k {
-  color: var(--muted);
+  color: #9a6400;
   font-weight: 800;
-  font-size: 0.85rem;
+  font-size: 1.05rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.goal ul { margin: 0.45rem 0 0; padding-left: 1.2rem; }
+.goal ul { margin: 0.45rem 0 0; padding-left: 1.2rem; font-size: 1.05rem; }
 .goal li { margin: 0.2rem 0; }
+.goal li::marker { color: #e09a00; }
+.goal code { background: #fff; }
 
 .figure-half { max-width: 50%; }
 /* Скриншот Конфигуратора: рамка по размеру картинки, не шире половины колонки */
@@ -418,19 +421,21 @@ th { color: var(--muted); font-weight: 700; }
 
 .outcome {
   margin: 1rem 0 1.4rem;
-  padding: 1rem 1.3rem 1.1rem;
-  border-left: 6px solid var(--teal);
+  padding: 1.1rem 1.4rem 1.2rem;
+  border: 1px solid #b9e5c6;
+  border-left: 8px solid #2ea65f;
   border-radius: 16px;
-  background: var(--mint);
+  background: #e6f7eb;
+  box-shadow: 0 12px 30px rgba(46, 166, 95, 0.12);
 }
 .outcome .k {
-  color: var(--teal);
+  color: #1d7a44;
   font-weight: 800;
-  font-size: 0.85rem;
+  font-size: 1.05rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.outcome p { margin: 0.35rem 0 0; font-size: 1.15rem; color: var(--teal-deep); }
+.outcome p { margin: 0.35rem 0 0; font-size: 1.15rem; color: var(--ink); }
 
 .deeper {
   margin: 1.2rem 0;
@@ -493,8 +498,23 @@ code { font-family: "DejaVu Sans Mono", ui-monospace, monospace; background: var
 
 .topbar { background: var(--teal-deep); color: white; }
 .topbar a { color: #d7f3ef; }
+.topbar .nav { padding: 0.7rem 0; }
 .topbar .nav > a:first-child {
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
+}
+.pager {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.95rem;
+}
+.pager span { color: #fff; font-weight: 700; white-space: nowrap; }
+.pager a { white-space: nowrap; text-decoration: none; }
+.pager a:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  .topbar .nav { align-items: flex-start; flex-wrap: wrap; row-gap: 0.45rem; }
+  .pager { flex: 1 0 100%; justify-content: space-between; gap: 0.45rem; }
 }

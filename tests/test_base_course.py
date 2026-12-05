@@ -50,6 +50,9 @@ def test_base_course_pages():
     assert "Новый объект" not in install and "Новый тег" not in install
     assert "Записать данные" in tags and "корень «Теги»" in tags
     assert "Новый объект" not in tags
+    assert "Если настройка выключена" not in tags and "Верните настройку" not in tags
+    assert "<summary>Почему тег привязался сам и как привязать его вручную</summary>" in tags
+    assert re.findall(r"02-lesson-(\d\d)\.png", tags) == [f"{n:02d}" for n in range(1, 20)]
     assert "Новый объект" in objects and "Перетащите" in objects
     assert "Новый метод" in power and "pump.power" in power
     assert '@rpc("pump.power")' in power and 'project="methods_app"' in power
@@ -65,15 +68,23 @@ def test_base_course_pages():
     assert "«Старт»" in alarm and "«Финиш»" in alarm and "«Квитирование»" in alarm
     assert "Цех→Насосы→Насос→Уровень" in alarm and "<code>acked</code>" not in alarm
     assert 'src="pics/alarm.svg"' in alarm
-    for n in range(1, 12):
+    for n in range(1, 13):
         assert f'src="pics/05-lesson-{n:02d}.png"' in alarm
     assert "<h2>История тревоги</h2>" in alarm and "Данные тревоги" in alarm
+    assert "вкладку <strong>Данные</strong>" in alarm and "жёлт" in alarm
     for key in ("parentId", "getChildren", "fired", "format", "count"):
         assert f"<code>{key}</code>" in alarm
     assert "только у узлов с красным кружком" not in alarm and "обновляет его каждые" not in alarm
     assert "Отсутствие источника данных - не ошибка" in install
+    env_spoiler = install[install.index("<summary>Откройте файл <code>.env</code>"):]
+    env_spoiler = env_spoiler[:env_spoiler.index("</details>")]
+    for needle in ("<b>Зачем это надо.</b>", "<b>Зачем сертификат.</b>", "самоподписанным", 'href="../02.advanced/index.html#lesson-01"'):
+        assert needle in env_spoiler
+    assert env_spoiler.index("Зачем это надо") < env_spoiler.index("При чём здесь")
+    assert "откройте вкладку <strong>Данные</strong>" in tags and "вкладку «Данные». На ней уже виден блок видео" in camera
     for html in lessons:
         assert "Получить данные" not in html
+        assert "блок «Данные тега»" not in html and "блоке «Данные тега»" not in html
     assert "Читать данные" in tags and "Читать данные" in alarm
     assert "POST /v1/data/" in feed and "simulator.py" in feed
     assert "pump.avg_power" in schedule and "Каждую минуту" in schedule and "timeStep" in schedule
@@ -148,8 +159,12 @@ def test_base_course_pictures_are_valid_utf8_svg():
 
 def test_advanced_course_program_and_links_from_base():
     page = (ADVANCED / "index.html").read_text(encoding="utf-8")
-    ids = re.findall(r'<li id="(lesson-\d\d)" class="later">', page)
-    assert ids == [f"lesson-{n:02d}" for n in range(1, len(ids) + 1)] and len(ids) == 15
+    ids = re.findall(r'<li id="(lesson-\d\d)"', page)
+    assert ids == [f"lesson-{n:02d}" for n in range(1, 16)]
+    later = re.findall(r'<li id="(lesson-\d\d)" class="later">', page)
+    assert later == [f"lesson-{n:02d}" for n in range(1, 15)]
+    assert page.count("Урок готовится") == 14
+    assert 'href="lesson-15.html"' in page
     assert f"<li>{len(ids)} тем</li>" in page
     assert page.count('<p class="from">') == len(ids)
     assert '<summary><h2>Подготовка</h2>' in page and "Пройден базовый курс" in page
@@ -170,6 +185,29 @@ def test_advanced_course_program_and_links_from_base():
         for item in re.findall(r"<li>(.*?)</li>", deeper, re.S):
             assert item.startswith('<a href="../02.advanced/index.html#lesson-'), (n, item)
     assert 'href="../02.advanced/index.html"' in (COURSE / "index.html").read_text(encoding="utf-8")
+
+
+def test_advanced_lesson_mcp():
+    html = (ADVANCED / "lesson-15.html").read_text(encoding="utf-8")
+    assert "<h1>ИИ-агенты и MCP</h1>" in html
+    assert '<div class="outcome">' in html and "Результат урока" in html
+    assert ".gigacode_vsc" in html and "gigacode.jsonc" in html
+    assert "https://192.168.1.87/mcp/peresvet" in html
+    assert "https://192.168.1.87/mcp/grafana" in html
+    assert "Цех 2" in html and "Станок 10" in html and "Скорость вращения шпинделя" in html
+    assert "peresvet_apply_hierarchy" in html and "root_parent_id" in html
+    assert 'href="../01.base/lesson-01.html"' in html
+    assert 'href="https://mp-co-ru.github.io/peresvet/mcp.html"' in html
+    assert 'href="https://gitverse.ru/features/gigacode/install"' in html
+    for n in range(1, 4):
+        src = f"pics/15-lesson-0{n}.png"
+        assert f'src="{src}"' in html
+        assert (ADVANCED / src).is_file()
+    for needle in ('href="https://matchpoint-consulting.ru/"', "© 2023-2026", 'href="tel:+74993930040"', 'href="mailto:info@mp-co.ru"', 'src="pics/mpc-logo.svg"'):
+        assert needle in html
+    for href in re.findall(r'href="(\.\./[^"]*)"', html):
+        assert href.startswith("../01.base/"), href
+        assert (ADVANCED / href.split("#")[0]).is_file(), href
 
 
 def test_base_course_links_to_the_published_manual():

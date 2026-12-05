@@ -10,7 +10,11 @@
   <header class="topbar">
     <div class="wrap nav">
       <a href="index.html"><img class="nav-logo" src="pics/logo.svg" alt=""> Курс по платформе МПК-Пересвет</a>
-      <span>Урок 9 из 9</span>
+      <nav class="pager" aria-label="Переход между уроками">
+        <a href="lesson-08.html">← Урок 8</a>
+        <span>Урок 9 из 9</span>
+        <a href="index.html">К программе →</a>
+      </nav>
     </div>
   </header>
   <main class="wrap lesson">
@@ -134,7 +138,7 @@
       <h2>Кадр камеры</h2>
       <p>Добавьте панель типа <strong>Text</strong> с заголовком <code>Камера помещения</code>. В её настройках выберите режим «HTML» и вставьте в поле содержимого строку, подставив идентификатор тега «Камера»:</p>
       <pre class="cmd" data-copy-title="Копировать код"><code><span class="line">&lt;img src="/v1/data/?tagId=ecf2ad1a-7a15-1041-8454-8f14f08f9ee2&amp;finish=${__to:date:iso}" style="width:100%; height:100%; object-fit:contain"&gt;</span></code></pre>
-      <p>Это тот же запрос кадра на момент <code>finish</code>, что в строке <code>GET</code> на вкладке «Хранилище» тега «Камера» в уроке 8. Вместо даты стоит <code>${__to:date:iso}</code> — конец периода экрана: при периоде «Последние 30 минут» это текущий момент. Адрес начинается с <code>/v1/</code> без имени сервера: Grafana и платформа работают на одном сервере, и браузер сам подставит его адрес.</p>
+      <p>Это тот же запрос кадра на момент <code>finish</code>, что в строке <code>GET</code> на вкладке «Данные» тега «Камера» в уроке 8. Вместо даты стоит <code>${__to:date:iso}</code> — конец периода экрана: при периоде «Последние 30 минут» это текущий момент. Адрес начинается с <code>/v1/</code> без имени сервера: Grafana и платформа работают на одном сервере, и браузер сам подставит его адрес.</p>
     </section>
 
     <section class="step">
